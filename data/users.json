@@ -1,0 +1,27 @@
+[
+  {
+    "id": 1,
+    "name": "John Cena",
+    "email": "johncena@wwe.com"
+  },
+  {
+    "id": 2,
+    "name": "Undertaker",
+    "email": "undertaker@wwe.com"
+  },
+  {
+    "id": 3,
+    "name": "Rey Mesterio",
+    "email": "reymesterio@wwe.com"
+  },
+  {
+    "id": 4,
+    "name": "Shawn Michales",
+    "email": "shawnmichales@wwe.com"
+  },
+  {
+    "id": 5,
+    "name": "Randy Orton",
+    "email": "randyorton@wwe.com"
+  }
+]
