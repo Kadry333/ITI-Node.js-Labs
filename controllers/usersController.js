@@ -1,4 +1,8 @@
 const userService = require('../services/usersService');
+const bcrypt = require('bcrypt');
+const ApiError = require('../utils/ApiError');
+const jwt = require('jsonwebtoken');
+const { promisify } = require('util');
 
 const readUsers = async (req, res) => {
     const data = await userService.readUsers();
@@ -24,14 +28,73 @@ const getUserById = async (req, res) => {
     });
 };
 
-const createUser = async (req, res) => {
-    const user = await userService.createUser(req.body);
+
+
+//auth
+const signup = async (req, res, next) => {
+
+    const hashedPassword = await bcrypt.hash(
+        req.body.password,
+        12
+    );
+
+    const user = await userService.createUser({
+        name: req.body.name,
+        email: req.body.email,
+        password: hashedPassword,
+        role: req.body.role
+    });
 
     res.status(201).json({
-        message: "User created successfully",
+        message: "user created successfully",
         user
     });
 };
+const login = async (req, res, next) => {
+
+    const user = await userService.getUserByEmail(
+        req.body.email
+    );
+
+    if (!user) {
+        return next(
+            new ApiError(
+                "Invalid email or password",
+                401
+            )
+        );
+    }
+
+    const isMatch = await bcrypt.compare(
+        req.body.password,
+        user.password
+    );
+
+    if (!isMatch) {
+        return next(
+            new ApiError(
+                "Invalid email or password",
+                401
+            )
+        );
+    }
+    const token = await promisify(jwt.sign)(
+    {
+        id: user._id,
+        role: user.role
+    },
+    process.env.JWT_SECRET
+);
+
+    res.status(200).json({
+    message: "Login successful",
+    token
+});
+};
+
+
+
+
 
 const updateUser = async (req, res) => {
     const user = await userService.updateUser(
@@ -69,7 +132,8 @@ const deleteUser = async (req, res) => {
 module.exports = {
     readUsers,
     getUserById,
-    createUser,
+    signup,
     updateUser,
-    deleteUser
+    deleteUser,
+    login
 };

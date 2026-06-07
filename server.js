@@ -1,20 +1,50 @@
+require('dotenv').config();
+
 const express = require('express');
 const morgan = require('morgan');
 const cors = require('cors');
+const helmet = require('helmet');
+const rateLimit = require('express-rate-limit');
+const { xss } = require('express-xss-sanitizer');
+const hpp = require('hpp');
+
+const connectDb = require('./config/db');
+const errorHandler = require('./middlewares/errorHandler');
 
 const app = express();
-app.use(express.json());
-app.use(cors());
-app.use(morgan("dev"));
 
-app.use('/posts',require('./routes/postsRouter'));
-app.use('/users',require('./routes/usersRouter'));
+app.use(helmet());
 
-app.use((err, req, res, next) => {
-    res.status(err.statusCode || 500).json({
-        message: err.message || "something went wrong"
-    });
+const limiter = rateLimit({
+    windowMs: 15 * 60 * 1000, // 15 minutes
+    max: 100,
+    message: 'Too many requests, please try again later.'
 });
-app.listen(3000,() =>{
-  console.log("server is running on port 3000");
+
+app.use(limiter);
+
+app.use(express.json());
+
+app.use(xss());
+
+app.use(hpp());
+
+
+app.use(cors());
+app.use(morgan('dev'));
+
+
+app.use('/posts', require('./routes/postsRouter'));
+app.use('/users', require('./routes/usersRouter'));
+
+
+app.use(errorHandler);
+
+
+connectDb();
+
+const PORT = process.env.PORT || 3000;
+
+app.listen(PORT, () => {
+    console.log(`Server is running on port ${PORT}`);
 });

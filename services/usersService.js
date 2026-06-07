@@ -1,75 +1,33 @@
 const fs = require('fs').promises;
-
+const User = require('../models/User');
 const readUsers = async () => {
-    const data = await fs.readFile('./data/users.json', 'utf-8');
-    return JSON.parse(data);
+    return await User.find();
 };
 
-const writeUsers = async (users) => {
-    await fs.writeFile(
-        './data/users.json',
-        JSON.stringify(users, null, 2)
-    );
-};
 
 const createUser = async (data) => {
-    const users = await readUsers();
-
-    const newUser = {
-        id: users.length + 1,
-        ...data
-    };
-
-    users.push(newUser);
-
-    await writeUsers(users);
-
-    return newUser;
+    return await User.create(data);
 };
 
 const getUserById = async (id) => {
-    const users = await readUsers();
-
-    return users.find(user => user.id === Number(id));
+   return await User.findById(id);
 };
 
 const updateUser = async (id, data) => {
-    const users = await readUsers();
-
-    const userIndex = users.findIndex(
-        user => user.id === Number(id)
-    );
-
-    if (userIndex === -1) {
-        return null;
-    }
-
-    users[userIndex] = {
-        ...users[userIndex],
-        ...data
-    };
-
-    await writeUsers(users);
-
-    return users[userIndex];
+   return await User.findByIdAndUpdate(id, data, { new: true });
 };
 
 const deleteUser = async (id) => {
-    const users = await readUsers();
+    return await User.findByIdAndDelete(id);
+};
 
-    const userIndex = users.findIndex(
-        user => user.id === Number(id)
-    );
 
-    if (userIndex === -1) {
-        return null;
-    }
 
-    const deletedUser = users.splice(userIndex, 1)[0];
 
-    await writeUsers(users);
 
-    return deletedUser;
+//auth
+const getUserByEmail = async (email) => {
+    return await User.findOne({ email });
 };
 
 module.exports = {
@@ -77,5 +35,6 @@ module.exports = {
     createUser,
     getUserById,
     updateUser,
-    deleteUser
+    deleteUser,
+    getUserByEmail
 };
