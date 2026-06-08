@@ -37,7 +37,8 @@ app.use(morgan('dev'));
 app.use('/posts', require('./routes/postsRouter'));
 app.use('/users', require('./routes/usersRouter'));
 
-
+//donations
+app.use('/donations',require('./routes/donationsRouter'));
 app.use(errorHandler);
 
 

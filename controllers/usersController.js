@@ -3,6 +3,7 @@ const bcrypt = require('bcrypt');
 const ApiError = require('../utils/ApiError');
 const jwt = require('jsonwebtoken');
 const { promisify } = require('util');
+const emailService = require('../services/emailService');
 
 const readUsers = async (req, res) => {
     const data = await userService.readUsers();
@@ -44,6 +45,14 @@ const signup = async (req, res, next) => {
         password: hashedPassword,
         role: req.body.role
     });
+    await emailService.sendEmail(
+    'welcome',
+    {
+        name: user.name
+    },
+    user.email,
+    'Welcome to our platform'
+);
 
     res.status(201).json({
         message: "user created successfully",
